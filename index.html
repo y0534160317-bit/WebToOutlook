@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שלח מייל דרך Outlook</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>שלח מייל דרך Outlook</h1>
+
+    <form id="mailForm">
+        <input type="text" id="subject" placeholder="נושא המייל" required /><br><br>
+        <textarea id="body" placeholder="גוף המייל" required></textarea><br><br>
+       <input type="text" id="recipient" placeholder="כתובות דואל (מופרדות בפסיקים)" required /><br><br>
+
+        <input type="file" id="attachment" required /><br><br>
+        <button type="submit">שלח</button>
+    </form>
+
+    <script>
+        document.getElementById("mailForm").addEventListener("submit", function (event) {
+            event.preventDefault(); // מניעת שליחה רגילה של הטופס
+
+            const subject = document.getElementById("subject").value;
+            const body = document.getElementById("body").value;
+            const recipient = document.getElementById("recipient").value;
+            const attachment = document.getElementById("attachment").files[0];
+            if (attachment) {
+                console.log("Attachment name:", attachment.name);
+                console.log("Attachment size:", attachment.size);
+                console.log("Attachment type:", attachment.type);
+            } else {
+                console.log("No attachment selected");
+            }
+            const formData = new FormData();
+            formData.append("subject", subject);
+            formData.append("body", body);
+            formData.append("recipient", recipient);
+            formData.append("attachment", attachment);
+
+            // שליחה לשרת
+            fetch('http://localhost:2300/send-email', {
+                method: 'POST',
+                body: formData // לא נדרשים כותרות כאן כי FormData מנהל זאת
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("ההודעה נשלחה בהצלחה!");
+                    alert("ההודעה נשלחה בהצלחה!");
+                })
+                .catch(error => {
+                    console.error("שגיאה:", error);
+                    alert("שגיאה בשליחת ההודעה: " + error.message);
+                });
+        });
+    </script>
+</body>
+
+</html>
